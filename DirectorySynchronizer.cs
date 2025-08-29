@@ -129,9 +129,7 @@ namespace DirectorySync
             using var file1 = File.OpenRead(path1);
             var hash0 = md5.ComputeHash(file0);
             var hash1 = md5.ComputeHash(file1);
-            await hash0;
-            await hash1;
-            if (hash0 != hash1)
+            if (hash0.SequenceEqual(hash1))
             {
                 return false;
             }
