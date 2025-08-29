@@ -18,7 +18,7 @@ namespace DirectorySync
         string _replicaRootDir;
         public void Synchronize()
         {
-            throw new NotImplementedException();
+            SynchronizeDirectory(_sourceRootDir);
         }
         public DirectorySynchronizer(string sourceDirPath, string replicaDirPath)
         {
@@ -30,10 +30,38 @@ namespace DirectorySync
             _sourceRootDir = sourceDirPath;
             _replicaRootDir = replicaDirPath;
         }
-
-        private void SynchronizeDirectory(string relativePath)
+        private string GetReplicaSyncPath(string sourcePath)
         {
-            throw new NotImplementedException();
+            return Path.Join(_replicaRootDir, Path.GetRelativePath(_sourceRootDir, sourcePath));
+        }
+        private IEnumerable<string> GetDirectoriesNames(string path)
+        {
+            return from dirPath in Directory.GetDirectories(path) select Path.GetDirectoryName(dirPath);
+        }
+        private void SynchronizeDirectory(string sourceDirPath)
+        {
+            // TODO: use there absolute path as well for consistency!
+            SynchronizeFiles(Path.GetRelativePath(_sourceRootDir, sourceDirPath));
+
+            var sourceDirNames = GetDirectoriesNames(sourceDirPath);
+            HashSet<string> replicaDirNames = new(
+                GetDirectoriesNames(GetReplicaSyncPath(sourceDirPath))
+            );
+            foreach(string sourceDirName in sourceDirNames)
+            {
+                bool syncDirFound = replicaDirNames.Remove(sourceDirName);
+                string syncDirPath = Path.Join(sourceDirName, sourceDirName);
+                if (!syncDirFound) 
+                {
+                    Directory.CreateDirectory(syncDirPath);
+                }
+                SynchronizeDirectory(syncDirPath);
+            }
+            foreach(string replicaDirName in replicaDirNames)
+        {
+                Directory.Delete(GetReplicaSyncPath(replicaDirName), true);
+            }
+
         }
         private IEnumerable<string> GetRelativePaths(string relativeTo, IEnumerable<string> paths)
         {
