@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace DirectorySync
 {
-    class DirectorySynchronizer
+    public class DirectorySynchronizer
     {
         public struct SyncFilePair(string sourceFileFullPath, string replicaFileFullPath)
         {
