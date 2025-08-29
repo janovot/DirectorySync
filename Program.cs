@@ -2,15 +2,7 @@
 
 namespace DirectorySync
 {
-    class DirectorySynchronizer
-    {
-        string _sourceDirectoryPath;
-        string _replicaDirectoryPath;
-        public void Synchronize()
-        {
-            throw new NotImplementedException();
-        }
-    }
+    
     internal class Program
     {
         static async Task Main(string[] args)
