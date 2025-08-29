@@ -65,7 +65,7 @@ namespace DirectorySync
                 }
             }
         }
-        private void SynchronizeFilesAsync(string relativeSourceDirPath)
+        private void SynchronizeFiles(string relativeSourceDirPath)
         {
             HashSet<string> replicaFilesRelativePaths = new(
                 GetFilesRelativePaths(_replicaRootDir, Path.Join(_replicaRootDir, relativeSourceDirPath))
@@ -80,7 +80,7 @@ namespace DirectorySync
                 bool existsCorrespondingFileReplica = replicaFilesRelativePaths.Remove(sourceFileRelativePath);
                 if (existsCorrespondingFileReplica)
                 {
-                    bool contentsEqual = AreFileContentsEqualAsync(sp.SourceFileFullPath, sp.ReplicaFileFullPath);
+                    bool contentsEqual = AreFileContentsEqual(sp.SourceFileFullPath, sp.ReplicaFileFullPath);
                     if (!contentsEqual)
                     {
                         UpdateFileReplica(sp);
@@ -93,7 +93,7 @@ namespace DirectorySync
             }
             DeleteRedundantFileReplicas(replicaFilesRelativePaths);
         }
-        private bool AreFileContentsEqualAsync(string path0, string path1)
+        private bool AreFileContentsEqual(string path0, string path1)
         {
             using var md5 = MD5.Create();
             // TODO: the file does not have to exist!
