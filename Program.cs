@@ -9,7 +9,7 @@ namespace DirectorySync
         {
             var parser = new BasicArgumentParser();
             ArgumentPack parsedArgs = parser.Parse(args);
-            var synchronizer = new DirectorySynchronizer();
+            var synchronizer = new DirectorySynchronizer(parsedArgs.SourceDirectoryPath, parsedArgs.ReplicaDirectoryPath);
             for(; ; )
             {
                 synchronizer.Synchronize();
