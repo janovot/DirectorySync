@@ -15,11 +15,23 @@ namespace DirectorySync
         {
             throw new NotImplementedException();
         }
+        public DirectorySynchronizer(string sourceDirPath, string replicaDirPath)
+        {
+            if (sourceDirPath == replicaDirPath)
+            {
+                // TODO: report some suitable error here
+                throw new NotImplementedException("error handling when source and replication has the same path is not implemented");
+            }
+            _sourceDirectoryPath = sourceDirPath;
+            _replicaDirectoryPath = replicaDirPath;
+        }
+
 
         private void SynchronizeDirectory(string relativePath)
         {
             throw new NotImplementedException();
         }
+
 
         private async Task SynchronizeFiles(string relativeSourceDirPath)
         {
