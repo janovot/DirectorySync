@@ -65,7 +65,7 @@ namespace DirectorySync
                 }
             }
         }
-        private async Task SynchronizeFiles(string relativeSourceDirPath)
+        private async Task SynchronizeFilesAsync(string relativeSourceDirPath)
         {
             HashSet<string> replicaFilesRelativePaths = new(
                 GetFilesRelativePaths(_replicaRootDir, Path.Join(_replicaRootDir, relativeSourceDirPath))
