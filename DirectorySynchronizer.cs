@@ -9,8 +9,13 @@ namespace DirectorySync
 {
     class DirectorySynchronizer
     {
-        string _sourceDirectoryPath;
-        string _replicaDirectoryPath;
+        public struct SyncFilePair(string sourceFileFullPath, string replicaFileFullPath)
+        {
+            public string SourceFileFullPath { get; } = sourceFileFullPath;
+            public string ReplicaFileFullPath { get; } = replicaFileFullPath;
+        }
+        string _sourceRootDir;
+        string _replicaRootDir;
         public void Synchronize()
         {
             throw new NotImplementedException();
@@ -22,22 +27,72 @@ namespace DirectorySync
                 // TODO: report some suitable error here
                 throw new NotImplementedException("error handling when source and replication has the same path is not implemented");
             }
-            _sourceDirectoryPath = sourceDirPath;
-            _replicaDirectoryPath = replicaDirPath;
+            _sourceRootDir = sourceDirPath;
+            _replicaRootDir = replicaDirPath;
         }
-
 
         private void SynchronizeDirectory(string relativePath)
         {
             throw new NotImplementedException();
         }
-
-
+        private IEnumerable<string> GetRelativePaths(string relativeTo, IEnumerable<string> paths)
+        {
+            return from path in paths select Path.GetRelativePath(relativeTo, path);
+        }
+        private IEnumerable<string> GetFilesRelativePaths(string relativeTo, string dirPath)
+        {
+            return GetRelativePaths(relativeTo, Directory.GetFiles(dirPath));
+        }
+        private void UpdateFileReplica(SyncFilePair p)
+        {
+            File.Copy(p.SourceFileFullPath, p.ReplicaFileFullPath, true);
+        }
+        private void CreateFileReplica(SyncFilePair p)
+        {
+            File.Copy(p.SourceFileFullPath, p.ReplicaFileFullPath, false);
+        }
+        private void DeleteRedundantFileReplicas(IEnumerable<string> replicasRelativePaths)
+        {
+            foreach (string path in replicasRelativePaths)
+            {
+                try
+                {
+                    File.Delete(Path.Join(_replicaRootDir, path));
+                }
+                catch (Exception ex)
+                {
+                    throw new NotImplementedException("Handling of exception thrown during file deletion is not implemented");
+                }
+            }
+        }
         private async Task SynchronizeFiles(string relativeSourceDirPath)
         {
-            throw new NotImplementedException();
+            HashSet<string> replicaFilesRelativePaths = new(
+                GetFilesRelativePaths(_replicaRootDir, Path.Join(_replicaRootDir, relativeSourceDirPath))
+            );
+            var sourceFilesRelativePaths = GetFilesRelativePaths(_sourceRootDir, Path.Join(_sourceRootDir, relativeSourceDirPath));
+            foreach (string sourceFileRelativePath in sourceFilesRelativePaths)
+            {
+                SyncFilePair sp = new(
+                    Path.Join(_sourceRootDir, sourceFileRelativePath),
+                    Path.Join(_replicaRootDir, sourceFileRelativePath)
+                );
+                bool existsCorrespondingFileReplica = replicaFilesRelativePaths.Remove(sourceFileRelativePath);
+                if (existsCorrespondingFileReplica)
+                {
+                    bool contentsEqual = await AreFileContentsEqualAsync(sp.SourceFileFullPath, sp.ReplicaFileFullPath);
+                    if (!contentsEqual)
+                    {
+                        UpdateFileReplica(sp);
+                    }
+                }
+                else
+                {
+                    CreateFileReplica(sp);
+                }
+            }
+            DeleteRedundantFileReplicas(replicaFilesRelativePaths);
         }
-
         private async Task<bool> AreFileContentsEqualAsync(string path0, string path1)
         {
             using var md5 = MD5.Create();
