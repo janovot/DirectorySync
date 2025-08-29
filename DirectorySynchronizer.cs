@@ -28,7 +28,21 @@ namespace DirectorySync
 
         private async Task<bool> AreFileContentsEqualAsync(string path0, string path1)
         {
-            throw new NotImplementedException();   
+            using var md5 = MD5.Create();
+            // TODO: the file does not have to exist!
+            using var file0 = File.OpenRead(path0);
+            using var file1 = File.OpenRead(path1);
+            var hash0 = md5.ComputeHashAsync(file0);
+            var hash1 = md5.ComputeHashAsync(file1);
+            await hash0;
+            await hash1;
+            if (hash0 != hash1)
+            {
+                return false;
+            }
+            // NOTE: does not necessary mean that the contents of the files are same, but the probability
+            // is extremely very close to 1.
+            return true;
         }
     }
 }
